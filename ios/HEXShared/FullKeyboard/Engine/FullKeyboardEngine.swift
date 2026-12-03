@@ -1212,7 +1212,9 @@ final class FullKeyboardEngine {
         retroactiveRepair.clearTransient()
         swipedWord = nil
         // Anything but the next word's letters ends the chance to revise the word before.
-        if !(text.count == 1 && (text.first?.isLetter == true || text == "'")) {
+        if text.count == 1 && (text.first?.isLetter == true || text == "'") {
+            finishedWord?.followingInput.append(contentsOf: text)
+        } else {
             finishedWord = nil
         }
         if text.count == 1, text.first?.isLetter == true {

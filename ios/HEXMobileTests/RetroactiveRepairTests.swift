@@ -386,6 +386,17 @@ final class RetroactiveRepairTests: XCTestCase {
 
     // MARK: - 3. Host textDidChange Echo, Minimal-Prefix Diff, 1-Tap Backspace & Strip-Pill Undo
 
+    func testHostInsertedLetterDiscardsFinishedWord() throws {
+        let rig = try makeRig()
+        defer { rig.cleanup() }
+
+        rig.typeText("well s")
+        rig.target.insertText("e")
+        rig.engine.textDidChange()
+        rig.typeText("e ")
+        XCTAssertEqual(rig.target.text, "well see ")
+    }
+
     func testHostEchoMinimalDiffOneTapBackspaceAndStripPillUndoSuppressesReflip() throws {
         let rig = try makeRig(smartQuotes: .yes)
         defer { rig.cleanup() }
@@ -395,7 +406,10 @@ final class RetroactiveRepairTests: XCTestCase {
         rig.reset()
         rig.typeText("well ")
         rig.engine.textDidChange()
-        rig.typeText("see")
+        for letter in "see" {
+            rig.typeText(String(letter))
+            rig.engine.textDidChange()
+        }
         rig.target.deleteCalls = 0
         rig.tapKey(.space)
         XCTAssertEqual(rig.target.deleteCalls, 6, "shared prefix 'we' must not be deleted")

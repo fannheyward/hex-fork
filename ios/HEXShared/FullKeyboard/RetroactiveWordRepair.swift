@@ -339,6 +339,7 @@ enum RetroactiveWordRepair {
 @MainActor
 extension FullKeyboardEngine {
     struct FinishedWord {
+        var followingInput = ""
         var text: String
         var typed: String
         var before: String
@@ -357,7 +358,7 @@ extension FullKeyboardEngine {
 
     func hostEchoed(_ finished: FinishedWord) -> Bool {
         guard (target.selectedText ?? "").isEmpty else { return false }
-        return typingContext == finished.before
+        return typingContext == finished.before + finished.followingInput
             && target.documentContextAfterInput == finished.after
             && target.documentIdentifier == finished.document
     }
